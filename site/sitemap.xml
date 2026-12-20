@@ -6,4 +6,5 @@
   <url><loc>__SITE__/test/</loc><priority>0.8</priority></url>
   <url><loc>__SITE__/privacidad.html</loc><priority>0.2</priority></url>
   <url><loc>__SITE__/terminos.html</loc><priority>0.2</priority></url>
+  <url><loc>__SITE__/descargas/30-frases-para-no-perder-el-control.pdf</loc><priority>0.6</priority></url>
 </urlset>

@@ -23,6 +23,7 @@ BEGIN {
   quien = $1 "|" ua
   if (met != "GET" && met != "POST") next
   if (ruta ~ /version-gratuita\.pdf$/ && (st == 200 || st == 206)) cuenta("pdf", dia, quien)
+  else if (ruta ~ /30-frases-para-no-perder-el-control\.pdf$/ && (st == 200 || st == 206)) cuenta("frases", dia, quien)
   else if (ruta ~ /tres-fases-de-una-ruptura\.pdf$/ && (st == 200 || st == 206)) cuenta("fases", dia, quien)
   else if (ruta ~ /\/comprar$/ && st == 302) cuenta("buy", dia, quien)
   else if ((ruta == "/test/" || ruta == "/test") && st == 200) cuenta("test", dia, quien)
@@ -44,13 +45,13 @@ END {
   print "a{color:#C9A45C}</style></head><body><main>"
   print "<h1>Descargas y ventas</h1><p>Personas únicas por día, sin robots · Actualizado " ahora " (hora del servidor, UTC) · <a href=\"./\">Estadísticas completas</a></p>"
   print "<div class=\"tot\"><div><b>" (tot["pdf"]+0) "</b><span>Descargas Hábitos (gratis)</span></div><div><b>" (tot["buy"]+0) "</b><span>Clics en Comprar</span></div>"
-  print "<div><b>" (tot["fases"]+0) "</b><span>Descargas Tres fases (gratis)</span></div><div><b>" (tot["test"]+0) "</b><span>Visitas al test</span></div><div><b>" (tot["vis"]+0) "</b><span>Visitas a la web</span></div></div>"
-  print "<table><tr><th>Día</th><th>Visitas</th><th>Test</th><th>Hábitos</th><th>Tres fases</th><th>Comprar</th></tr>"
+  print "<div><b>" (tot["fases"]+0) "</b><span>Descargas Tres fases (gratis)</span></div><div><b>" (tot["frases"]+0) "</b><span>Descargas 30 frases (gratis)</span></div><div><b>" (tot["test"]+0) "</b><span>Visitas al test</span></div><div><b>" (tot["vis"]+0) "</b><span>Visitas a la web</span></div></div>"
+  print "<table><tr><th>Día</th><th>Visitas</th><th>Test</th><th>Hábitos</th><th>Tres fases</th><th>30 frases</th><th>Comprar</th></tr>"
   nd = 0; for (x in dias) lista[++nd] = x
   for (a = 1; a <= nd; a++) for (b = a + 1; b <= nd; b++) if (lista[b] > lista[a]) { t = lista[a]; lista[a] = lista[b]; lista[b] = t }
   for (a = 1; a <= nd; a++) {
     x = lista[a]
-    printf "<tr><td>%s/%s/%s</td><td>%d</td><td>%d</td><td>%d</td><td>%d</td><td>%d</td></tr>\n", substr(x, 9, 2), substr(x, 6, 2), substr(x, 1, 4), c["vis|" x], c["test|" x], c["pdf|" x], c["fases|" x], c["buy|" x]
+    printf "<tr><td>%s/%s/%s</td><td>%d</td><td>%d</td><td>%d</td><td>%d</td><td>%d</td><td>%d</td></tr>\n", substr(x, 9, 2), substr(x, 6, 2), substr(x, 1, 4), c["vis|" x], c["test|" x], c["pdf|" x], c["fases|" x], c["frases|" x], c["buy|" x]
   }
   print "</table><p style=\"margin-top:20px\">Las ventas confirmadas se ven en Hotmart → Ventas.</p></main></body></html>"
 }' > "$OUT.tmp" && mv "$OUT.tmp" "$OUT"
