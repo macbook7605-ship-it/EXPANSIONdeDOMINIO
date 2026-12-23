@@ -2,14 +2,16 @@
 # Resumen sencillo de descargas, clics en "Comprar" y visitas al test, día por día.
 # Lee los registros de nginx y escribe /usr/share/nginx/stats/descargas.html
 # (protegido con la misma contraseña que /estadisticas/).
+# Los registros vienen en UTC; los días se agrupan en hora de Lima (UTC-5).
 # Cuenta personas únicas por día (misma IP y mismo navegador = una persona) y descarta robots.
 L=/var/log/nginx-stats
 OUT=/usr/share/nginx/stats/descargas.html
 
-cat $(ls -1 "$L"/access-*.log 2>/dev/null) "$L/access.log" 2>/dev/null | awk -v ahora="$(date '+%d/%m/%Y %H:%M')" '
+cat $(ls -1 "$L"/access-*.log 2>/dev/null) "$L/access.log" 2>/dev/null | awk -v ahora="$(TZ=PET5 date '+%d/%m/%Y %H:%M')" '
 BEGIN {
   split("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec", m, " ")
   for (k = 1; k <= 12; k++) mes[m[k]] = sprintf("%02d", k)
+  split("31 28 31 30 31 30 31 31 30 31 30 31", largo, " ")
 }
 {
   n = split($0, q, "\"")
@@ -19,7 +21,12 @@ BEGIN {
   split(q[2], r, " "); met = r[1]; ruta = r[2]; sub(/\?.*/, "", ruta)
   split(q[3], s, " "); st = s[1]
   d = substr($4, 2, 11)                       # 20/Oct/2026
-  dia = substr(d, 8, 4) "-" mes[substr(d, 4, 3)] "-" substr(d, 1, 2)
+  aa = substr(d, 8, 4) + 0; mm = mes[substr(d, 4, 3)] + 0; dd = substr(d, 1, 2) + 0
+  if (substr($4, 14, 2) + 0 < 5 && --dd == 0) {   # antes de las 05:00 UTC en Lima es el día anterior
+    if (--mm == 0) { mm = 12; aa-- }
+    dd = largo[mm] + (mm == 2 && aa % 4 == 0)
+  }
+  dia = sprintf("%04d-%02d-%02d", aa, mm, dd)
   quien = $1 "|" ua
   if (met != "GET" && met != "POST") next
   if (ruta ~ /version-gratuita\.pdf$/ && (st == 200 || st == 206)) cuenta("pdf", dia, quien)
@@ -43,7 +50,7 @@ END {
   print "table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:10px 6px;border-bottom:1px solid #2f2a24;text-align:right}"
   print "th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#C9A45C}th:first-child,td:first-child{text-align:left}"
   print "a{color:#C9A45C}</style></head><body><main>"
-  print "<h1>Descargas y ventas</h1><p>Personas únicas por día, sin robots · Actualizado " ahora " (hora del servidor, UTC) · <a href=\"./\">Estadísticas completas</a></p>"
+  print "<h1>Descargas y ventas</h1><p>Personas únicas por día, sin robots · Actualizado " ahora " (hora de Lima) · <a href=\"./\">Estadísticas completas</a></p>"
   print "<div class=\"tot\"><div><b>" (tot["pdf"]+0) "</b><span>Descargas Hábitos (gratis)</span></div><div><b>" (tot["buy"]+0) "</b><span>Clics en Comprar</span></div>"
   print "<div><b>" (tot["fases"]+0) "</b><span>Descargas Tres fases (gratis)</span></div><div><b>" (tot["frases"]+0) "</b><span>Descargas 30 frases (gratis)</span></div><div><b>" (tot["test"]+0) "</b><span>Visitas al test</span></div><div><b>" (tot["vis"]+0) "</b><span>Visitas a la web</span></div></div>"
   print "<table><tr><th>Día</th><th>Visitas</th><th>Test</th><th>Hábitos</th><th>Tres fases</th><th>30 frases</th><th>Comprar</th></tr>"
