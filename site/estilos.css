@@ -194,10 +194,5 @@ section[id] { scroll-margin-top: 72px; }
 .cards.cards-3 { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 860px) { .cards.cards-3 { grid-template-columns: 1fr; } }
 
-/* Tarjeta en rojo para la línea de psicología oscura */
-.book.rojo { border-color: #c0302a; background: radial-gradient(circle at 85% 20%, rgba(192, 48, 42, .14) 0%, rgba(27, 24, 21, 0) 60%), var(--bg-alt); }
-.book.rojo .kicker { color: #e0463e; }
-.book.rojo .book-sub { color: var(--gold); }
-.book.rojo .btn-gold { background: #c0302a; color: #fff; }
-.book.rojo .btn-gold:hover { background: #d8443c; }
-.book.rojo .btn-line { border-color: #c0302a; color: #e8574f; }
+/* Línea de psicología oscura: solo el título de la tarjeta en rojo */
+.book.rojo h3 { color: #d23a32; }
